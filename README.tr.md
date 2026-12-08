@@ -31,6 +31,10 @@ Bu yüzden VICTOR kutusunun içine bir Raspberry Pi Pico W ile birlikte bir
 yerleşim yaptım. Böylece bütün ayarları kutunun tuşları ve eklediğim döner
 encoder ile yapabiliyorum.
 
+Orijinal frekansmetrenin üstünde 7-segment bir gösterge, arkasında da
+ZLG7289A kontrolcüsü vardı. O mimariyi bozmamak için LCD yerine 7-segment
+göstergeyi kullanmaya devam ettim. Biraz da nostalji olsun diye.
+
 Açık kaynak kodlu bir proje buldum:
 [hamarituc/lbgpsdo](https://github.com/hamarituc/lbgpsdo). Ondan yola çıkarak
 ve Windows yazılımının haberleşmesini dinleyerek (sniff) Leo Bodnar'ın

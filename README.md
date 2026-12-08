@@ -33,6 +33,10 @@ much work.
 So I fitted a Raspberry Pi Pico W inside the VICTOR case. Now I can make every
 setting with the case's keys and a rotary encoder I added.
 
+The original counter had a 7-segment display on top, driven by a ZLG7289A
+controller behind it. To keep that architecture I stayed with the 7-segment
+display instead of an LCD. And a bit for nostalgia, too.
+
 I found an open source project,
 [hamarituc/lbgpsdo](https://github.com/hamarituc/lbgpsdo). Starting from it,
 and by sniffing the communication of the Windows software, I worked out how
