@@ -80,7 +80,7 @@ def segments(ox, oy):
 ON, OFF, BLINK = "#ff2a1a", "#2a100e", "#ffb020"
 
 
-def panel_svg(cells, blink=(), leds=(True, True, False, False), caption=""):
+def panel_svg(cells, blink=(), leds=(True, True, True, True), caption=""):
     cells = (cells + [0] * 8)[:8]
     pitch, pad = 72, 24
     width = pad * 2 + pitch * 8
@@ -98,7 +98,7 @@ def panel_svg(cells, blink=(), leds=(True, True, False, False), caption=""):
             out.append(f'<polygon points="{p}" fill="{col}"/>')
         col = lit_col if c & SEG_DP else OFF
         out.append(f'<circle cx="{ox + W + 2}" cy="{oy + H - 8}" r="5" fill="{col}"/>')
-    names = ["GPS", "PLL", "LED3", "LED5"]
+    names = ["GPS", "PLL", "Wi-Fi", "Güç"]
     for i, on in enumerate(leds):
         cx = pad + 20 + i * 110
         out.append(f'<circle cx="{cx}" cy="148" r="7" fill="{"#30e040" if on else "#173a1a"}"/>')
@@ -142,9 +142,11 @@ EXAMPLES = [
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, text, blink, caption in EXAMPLES:
-        leds = (True, True, False, False)
-        if name in ("no-usb",):
-            leds = (False, False, False, False)
+        leds = (True, True, True, True)
+        if name == "no-usb":
+            leds = (False, False, True, True)
+        if name in ("ap-mode", "view-ap"):
+            leds = (True, True, False, True)  # LED3 blinks in AP mode (shown off)
         svg = panel_svg(render(text), blink, leds, caption)
         with open(os.path.join(OUT, f"panel-{name}.svg"), "w", encoding="utf-8") as f:
             f.write(svg)

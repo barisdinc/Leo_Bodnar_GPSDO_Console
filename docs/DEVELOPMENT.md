@@ -8,12 +8,13 @@ Kaldığımız yerden devam etmek için durum, çalışma şekli ve açık konul
 
 - GPSDO ile USB bağlantısı (PIO-USB, PIO1), durum ve ayar okuma / yazma
 - Panel (titreşimsiz: sadece değişen haneler yazılır), tuşlar, encoder
-- LED1 GPS / LED2 PLL kilidi
+- LED1 GPS / LED2 PLL kilidi, LED3 Wi-Fi (sabit: ağa bağlı, yanıp söner: AP), LED5 güç
 - Frekans ayarı (1 Hz, kayan haneler), en yakın frekans önerisi, çift tıkla
   iki çıkış, akım sayfası
 - Wi-Fi istemci / erişim noktası, ağ tarama, web arayüzü, web'den firmware
 
-Son yüklenen firmware: `2026-12-08 07:46:23` (akım sayfası dahil).
+Son yüklenen firmware: `2026-12-08 08:29:29` (LED3 Wi-Fi, LED5 güç).
+LED3 de cihazın nerede olduğunu söyler: sabitse ev ağında, yanıp sönüyorsa `TA-GPS`.
 
 ## Günlük çalışma: web'den güncelleme
 
@@ -87,5 +88,4 @@ Wi-Fi bağlantı adımları, `wifi:` satırları, join-state hex değeriyle yaz�
   zayıf sinyal. Denenecek: router'da sadece WPA2-AES, bağlanamazsa birkaç kez
   yeniden deneme (şu an tek deneme, 20 sn).
 - `/update` şifresiz.
-- LED3 / LED5 boşta; anlam verilebilir.
 - Ayar modundan çıkmak için iptal tuşu yok (`07` ya da `04` olabilir).

@@ -67,8 +67,8 @@ micro-USB'sinden geçer: en az 500 mA verebilen bir adaptör kullan.
 | Encoder ortak uç | GND |
 | LED1 (GPS kilidi) | GP8 (pin 11) |
 | LED2 (PLL kilidi) | GP9 (pin 12) |
-| LED3 | GP10 (pin 14) |
-| LED5 | GP11 (pin 15) |
+| LED3 (Wi-Fi) | GP10 (pin 14) |
+| LED5 (güç) | GP11 (pin 15) |
 
 LED'ler aktif düşük: anotlar ortak +, katotlar ~550 Ω üzerinden pinlere.
 Encoder butonu ZLG7289A tuş matrisindedir (kod `06`).
@@ -101,8 +101,14 @@ Bütün pinler `platformio.ini` içindeki `-DPIN_*` ayarlarıdır.
 
 ### LED'ler
 
-LED1 = GPS kilidi, LED2 = PLL kilidi. Kilitliyse sabit yanar, değilse hızlı
-yanıp söner (GPSDO takılı değilken de). LED3 ve LED5 kullanılmıyor.
+| LED | Anlamı |
+|---|---|
+| LED1 | GPS kilidi: kilitliyse sabit, değilse hızlı yanıp söner |
+| LED2 | PLL kilidi: kilitliyse sabit, değilse hızlı yanıp söner |
+| LED3 | Wi-Fi: ağa bağlıysa sabit, erişim noktası (`TA-GPS`) modunda yavaş yanıp söner (1 Hz), ağ yoksa sönük |
+| LED5 | Güç: her zaman yanar |
+
+GPSDO takılı değilken LED1 ve LED2 hızlı yanıp söner.
 
 ### Sayfalar
 

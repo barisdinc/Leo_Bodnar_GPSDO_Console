@@ -69,9 +69,9 @@
 <text x="58" y="153" font-size="14" fill="#aaa">GPS</text>
 <circle cx="154" cy="148" r="7" fill="#30e040"/>
 <text x="168" y="153" font-size="14" fill="#aaa">PLL</text>
-<circle cx="264" cy="148" r="7" fill="#173a1a"/>
-<text x="278" y="153" font-size="14" fill="#aaa">LED3</text>
-<circle cx="374" cy="148" r="7" fill="#173a1a"/>
-<text x="388" y="153" font-size="14" fill="#aaa">LED5</text>
+<circle cx="264" cy="148" r="7" fill="#30e040"/>
+<text x="278" y="153" font-size="14" fill="#aaa">Wi-Fi</text>
+<circle cx="374" cy="148" r="7" fill="#30e040"/>
+<text x="388" y="153" font-size="14" fill="#aaa">Güç</text>
 <text x="24" y="180" font-size="15" fill="#ddd">Normal: OUT2 = 140 MHz (KEY 05 ile A &lt;-&gt; b)</text>
 </svg>
