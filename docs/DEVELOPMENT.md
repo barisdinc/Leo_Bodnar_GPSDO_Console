@@ -13,8 +13,11 @@ Kaldığımız yerden devam etmek için durum, çalışma şekli ve açık konul
   iki çıkış, akım sayfası
 - Wi-Fi istemci / erişim noktası, ağ tarama, web arayüzü, web'den firmware
 
-Son yüklenen firmware: `2026-12-08 08:31:35` (LED3 güç, LED5 Wi-Fi).
+Son yüklenen firmware: `2026-12-08 09:11:30` (`07` iptal, `04` A/b).
 LED5 de cihazın nerede olduğunu söyler: sabitse ev ağında, yanıp sönüyorsa `TA-GPS`.
+
+Tuşlar: `05` sol, `07` iptal, `02` sağ, `04` A/b, `06` encoder butonu
+(`src/keys.h`).
 
 ## Günlük çalışma: web'den güncelleme
 
@@ -88,4 +91,3 @@ Wi-Fi bağlantı adımları, `wifi:` satırları, join-state hex değeriyle yaz�
   zayıf sinyal. Denenecek: router'da sadece WPA2-AES, bağlanamazsa birkaç kez
   yeniden deneme (şu an tek deneme, 20 sn).
 - `/update` şifresiz.
-- Ayar modundan çıkmak için iptal tuşu yok (`07` ya da `04` olabilir).

@@ -117,8 +117,10 @@ Bütün pinler `platformio.ini` içindeki `-DPIN_*` ayarlarıdır.
 
 | Tuş (ZLG kodu) | Normal mod | Frekans ayarı | Akım ayarı |
 |---|---|---|---|
-| 1. tuş (`05`) | A ↔ b | bir hane sola | – |
+| 1. tuş (`05`) | – | bir hane sola | – |
+| 2. tuş (`07`) | – | iptal (yazmadan çık) | iptal |
 | 3. tuş (`02`) | – | bir hane sağa | – |
+| 4. tuş (`04`) | A ↔ b | – | – |
 | Encoder butonu (`06`) | ayara gir (çift tık: iki çıkış birden) | hesapla ve yaz | yaz |
 | Encoder çevirme | sayfa: A → b → IP → Akım → A … | yanıp sönen haneyi değiştir | 8/16/24/32 mA |
 
@@ -157,6 +159,7 @@ A ya da b sayfasında encoder butonuna (`06`) bas:
   gidince sayı bir hane sola kayar, sola dönünce gizlenen haneler geri gelir.
 
   ![Kayan haneler](docs/img/panel-edit-scroll.svg)
+- `07` ayardan yazmadan çıkar.
 - Tekrar `06`: PLL bölücüleri hesaplanır ve yazılır, diğer çıkış frekansını
   korur. Başarılıysa bütün noktalar 3 kez yanıp söner:
 
@@ -169,6 +172,7 @@ A ya da b sayfasında encoder butonuna (`06`) bas:
 ![Öneri](docs/img/panel-suggest.svg)
 
 - Yanıp sönerken `06`: iki çıkış birlikte yazılır.
+- `07` (iptal): öneri sessizce bırakılır, hiçbir şey değişmez.
 - 5 sn geçerse ya da başka tuşa basılırsa: hiçbir şey değişmez, `Err`.
 
   ![Err](docs/img/panel-err.svg)
@@ -183,7 +187,7 @@ Tek başına bile üretilemeyen frekanslarda (ör. 123,4567 MHz) `Err` görünü
 ### Akım ayarı
 
 Akım sayfasında `06`: değer yanıp söner, encoder 8 / 16 / 24 / 32 mA seçer,
-`06` yazar.
+`06` yazar, `07` yazmadan çıkar.
 
 ![Akım ayarı](docs/img/panel-level-edit.svg)
 

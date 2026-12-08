@@ -119,8 +119,10 @@ All pins are the `-DPIN_*` settings in `platformio.ini`.
 
 | Key (ZLG code) | Normal | Frequency edit | Current edit |
 |---|---|---|---|
-| 1st key (`05`) | A ↔ b | one digit left | – |
+| 1st key (`05`) | – | one digit left | – |
+| 2nd key (`07`) | – | cancel (leave without writing) | cancel |
 | 3rd key (`02`) | – | one digit right | – |
+| 4th key (`04`) | A ↔ b | – | – |
 | Encoder push (`06`) | start editing (double click: both outputs) | compute and write | write |
 | Encoder turn | page: A → b → IP → current → A … | change the blinking digit | 8/16/24/32 mA |
 
@@ -160,6 +162,7 @@ On the A or b page press the encoder (`06`):
   the hidden digits back.
 
   ![Scrolling digits](docs/img/panel-edit-scroll.en.svg)
+- `07` leaves editing without writing.
 - `06` again: the PLL dividers are computed and written, and the other output
   keeps its frequency. On success every decimal point blinks 3 times:
 
@@ -173,6 +176,7 @@ its letter for 5 seconds:
 ![Offer](docs/img/panel-suggest.en.svg)
 
 - `06` while it blinks: both outputs are written.
+- `07` (cancel): the offer is dropped quietly, nothing changes.
 - After 5 s, or on any other key: nothing changes, `Err` is shown.
 
   ![Err](docs/img/panel-err.en.svg)
@@ -188,7 +192,7 @@ give `Err`.
 ### Setting the output current
 
 On the current page press `06`: the value blinks, the encoder picks 8 / 16 /
-24 / 32 mA, `06` writes it.
+24 / 32 mA, `06` writes it, `07` leaves without writing.
 
 ![Current edit](docs/img/panel-level-edit.en.svg)
 

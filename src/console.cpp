@@ -5,19 +5,21 @@
 //                "IP 192.168.1.20" (scrolling) = Wi-Fi address,
 //                "I 16 mA" = output drive level (KEY_ENC: encoder picks
 //                8/16/24/32 mA, the number blinks, KEY_ENC writes it).
-//              KEY_1 switches A <-> b. KEY_ENC starts editing the shown output.
-// Edit mode:   the selected digit blinks. KEY_3 moves right, KEY_1 moves
-//              left, the encoder changes the digit (with carry). Editing
+//              KEY_AB (04) switches A <-> b. KEY_ENC starts editing the shown output.
+// Edit mode:   the selected digit blinks. KEY_RIGHT (02) moves right, KEY_LEFT
+//              (05) moves left, the encoder changes the digit (with carry). Editing
 //              goes down to 1 Hz: past the last shown digit the number
 //              shifts left, and moving back left brings the hidden digits back.
 //              Entering with a double click of KEY_ENC edits both outputs
-//              (the letter alternates A / b) and writes the value to both. KEY_ENC
-//              computes the PLL plan and writes it; the other output keeps
-//              its frequency.
+//              (the letter alternates A / b) and writes the value to both.
+//              KEY_ENC computes the PLL plan and writes it; the other output
+//              keeps its frequency.
+// KEY_CANCEL (07) leaves any edit (frequency, current, offer) without writing.
 // If the other output cannot keep its frequency (both share N1_HS), the
 // nearest frequency it can have is offered instead: the other output's letter
-// and that frequency blink for 5 s. KEY_ENC meanwhile writes both; otherwise
-// (time out or any other key) nothing changes and "Err" is shown.
+// and that frequency blink for 5 s. KEY_ENC meanwhile writes both; KEY_CANCEL
+// drops it quietly; otherwise (time out or any other key) nothing changes and
+// "Err" is shown.
 // After a successful write every decimal point blinks 3 times; on failure
 // "Err" is shown briefly. Either way the panel goes back to view mode.
 //
@@ -47,8 +49,8 @@ constexpr uint32_t STEP_HZ[EDIT_DIGITS] = {100000000, 10000000, 1000000, 100000,
                                            1000,      100,      10,      1};
 constexpr uint32_t BLINK_MS = 250;
 constexpr uint32_t WRITE_TIMEOUT_MS = 5000;
-constexpr uint32_t SUGGEST_MS = 5000;
-constexpr uint32_t DOUBLE_CLICK_MS = 400;  // 2nd KEY_ENC this soon after entering edit = both  // how long the offered frequency blinks
+constexpr uint32_t SUGGEST_MS = 5000;      // how long the offered frequency blinks
+constexpr uint32_t DOUBLE_CLICK_MS = 400;  // 2nd KEY_ENC this soon after entering edit = both
 
 Mode mode = VIEW;
 enum Page : uint8_t { PAGE_A, PAGE_B, PAGE_IP, PAGE_LEVEL, PAGE_COUNT };
@@ -153,7 +155,7 @@ void level_text(uint8_t level, bool lit, char* out) {
 
 // Drive level page in edit: the encoder picks 8/16/24/32 mA, KEY_ENC writes.
 void level_edit(const DevState& d, uint8_t key) {
-  if (!d.connected || !d.have_cfg) {
+  if (!d.connected || !d.have_cfg || key == KEY_CANCEL) {
     set_mode(VIEW);
     return;
   }
@@ -187,7 +189,7 @@ void view(const DevState& d, uint8_t key) {
   char text[32], cells[CELLS];
   int32_t turns = encoder_take();
   if (turns) page = (uint8_t)(((int)page + turns % PAGE_COUNT + PAGE_COUNT) % PAGE_COUNT);
-  if (key == KEY_1) page = page == PAGE_A ? PAGE_B : PAGE_A;
+  if (key == KEY_AB) page = page == PAGE_A ? PAGE_B : PAGE_A;
   if (page == PAGE_IP) {
     ip_page();
     return;
@@ -287,6 +289,11 @@ void suggest(const DevState& d, uint8_t key) {
     post_write(d, suggest_cfg);
     return;
   }
+  if (key == KEY_CANCEL) {
+    Serial.println("set: offer cancelled");
+    set_mode(VIEW);
+    return;
+  }
   if (key != PANEL_NO_KEY || !d.connected || millis() - mode_ms > SUGGEST_MS) {
     Serial.println("set: offer not taken, nothing changed");
     set_mode(ERROR_MSG);
@@ -307,11 +314,15 @@ void edit(const DevState& d, uint8_t key) {
     set_mode(VIEW);
     return;
   }
-  if (key == KEY_3 && cursor < EDIT_DIGITS - 1) cursor++;
-  if (key == KEY_1 && cursor > 0) cursor--;
+  if (key == KEY_CANCEL) {
+    set_mode(VIEW);
+    return;
+  }
+  if (key == KEY_RIGHT && cursor < EDIT_DIGITS - 1) cursor++;
+  if (key == KEY_LEFT && cursor > 0) cursor--;
   if (cursor < win) win = cursor;                            // reveal the digit on the left
   if (cursor >= win + WINDOW) win = cursor - WINDOW + 1;     // shift to the right
-  if (key == KEY_3 || key == KEY_1) mode_ms = millis();      // show the new digit at once
+  if (key == KEY_RIGHT || key == KEY_LEFT) mode_ms = millis();      // show the new digit at once
   int32_t turns = encoder_take();
   if (turns) {
     int64_t v = (int64_t)edit_hz + (int64_t)turns * STEP_HZ[cursor];
