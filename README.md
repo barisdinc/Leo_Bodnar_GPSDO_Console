@@ -141,9 +141,9 @@ All pins are the `-DPIN_*` settings in `platformio.ini`.
 
 | Key (ZLG code) | Normal | Frequency edit | Current edit |
 |---|---|---|---|
-| 1st key (`05`) | – | one digit left | – |
+| 1st key (`05`) | A/b: digits slide back left | one digit left | – |
 | 2nd key (`07`) | – | cancel (leave without writing) | cancel |
-| 3rd key (`02`) | – | one digit right | – |
+| 3rd key (`02`) | A/b: show the hidden 10 Hz / 1 Hz digits | one digit right | – |
 | 4th key (`04`) | A ↔ b | – | – |
 | Encoder push (`06`) | start editing (double click: both outputs) | compute and write | write |
 | Encoder turn | page: A → b → IP → current → A … | change the blinking digit | 8/16/24/32 mA |

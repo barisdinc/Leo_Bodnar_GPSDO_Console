@@ -7,6 +7,8 @@
 //                8/16/24/32 mA, the number blinks, KEY_ENC writes it).
 //              A decimal point after the letter means the output is on:
 //              steady when the PLL is locked, blinking when it is not.
+//              KEY_RIGHT (02) / KEY_LEFT (05) slide the A/b digits to show
+//              the hidden 10 Hz and 1 Hz digits (as in edit mode).
 //              KEY_AB (04) switches A <-> b. KEY_ENC starts editing the shown output.
 // Edit mode:   the selected digit blinks. KEY_RIGHT (02) moves right, KEY_LEFT
 //              (05) moves left, the encoder changes the digit (with carry). Editing
@@ -61,6 +63,7 @@ bool chan_b = false;   // false = OUT1 (A), true = OUT2 (b); follows `page`
 uint32_t edit_hz = 0;  // value being edited
 uint8_t cursor = MHZ_DIGIT;  // edited digit, 0 = 100 MHz .. 8 = 1 Hz
 uint8_t win = 0;
+uint8_t view_win = 0;  // view window of the A/b pages, moved with KEY_LEFT / KEY_RIGHT
 bool edit_both = false;
 uint8_t edit_level = 0;  // 0..3 = 8/16/24/32 mA  // double click: the value goes to OUT1 and OUT2             // first digit shown (0..EDIT_DIGITS - WINDOW)
 uint32_t mode_ms = 0;
@@ -86,6 +89,25 @@ void digits_of(uint32_t hz, char cells[CELLS], bool b = chan_b) {
   snprintf(tmp, sizeof(tmp), "%3lu%04lu", (unsigned long)(mhz % 1000), (unsigned long)frac);
   cells[0] = b ? 'b' : 'A';  // a 7-segment "B" would look like an 8
   memcpy(cells + 1, tmp, 7);
+}
+
+// All 9 digits of `hz` (100 MHz .. 1 Hz); MHz leading zeros are blank (the
+// 1 MHz digit always shows).
+void nine_digits(uint32_t hz, char dig[EDIT_DIGITS + 1]) {
+  snprintf(dig, EDIT_DIGITS + 1, "%3lu%06lu", (unsigned long)(hz / 1000000 % 1000),
+           (unsigned long)(hz % 1000000));
+}
+
+// Panel text: `letter`, optional point after it, then the 7 digits from
+// `first` on with the point after the 1 MHz digit.
+void window_text(char letter, bool letter_dot, const char* dig, uint8_t first, char* out) {
+  *out++ = letter;
+  if (letter_dot) *out++ = '.';
+  for (uint8_t i = first; i < first + WINDOW; i++) {
+    *out++ = dig[i];
+    if (i == MHZ_DIGIT) *out++ = '.';
+  }
+  *out = 0;
 }
 
 // Text for panel_text(): the cells with a decimal point after the 1 MHz digit,
@@ -188,10 +210,14 @@ void level_edit(const DevState& d, uint8_t key) {
 }
 
 void view(const DevState& d, uint8_t key) {
-  char text[32], cells[CELLS];
+  char text[32];
   int32_t turns = encoder_take();
   if (turns) page = (uint8_t)(((int)page + turns % PAGE_COUNT + PAGE_COUNT) % PAGE_COUNT);
   if (key == KEY_AB) page = page == PAGE_A ? PAGE_B : PAGE_A;
+  // KEY_RIGHT / KEY_LEFT slide the A/b window over the hidden 10 Hz and 1 Hz
+  // digits, as in edit mode.
+  if (key == KEY_RIGHT && view_win < EDIT_DIGITS - WINDOW) view_win++;
+  if (key == KEY_LEFT && view_win > 0) view_win--;
   if (page == PAGE_IP) {
     ip_page();
     return;
@@ -219,7 +245,7 @@ void view(const DevState& d, uint8_t key) {
   if (key == KEY_ENC) {
     edit_hz = output_hz(d, chan_b);
     cursor = MHZ_DIGIT;
-    win = 0;
+    win = view_win;  // editing starts with the window being shown
     edit_both = false;
     set_mode(EDIT);
     edit_start_ms = millis();
@@ -229,15 +255,12 @@ void view(const DevState& d, uint8_t key) {
     show(chan_b ? "b    OFF" : "A    OFF");
     return;
   }
-  digits_of(output_hz(d, chan_b), cells);
-  compose(cells, false, text);
   // The output is on: a decimal point after the letter, steady while the PLL
   // is locked, blinking while it is not.
   bool locked = d.have_status && d.st.pll_lock;
-  if (locked || (millis() / BLINK_MS) % 2 == 0) {
-    memmove(text + 2, text + 1, strlen(text + 1) + 1);
-    text[1] = '.';
-  }
+  char dig[EDIT_DIGITS + 1];
+  nine_digits(output_hz(d, chan_b), dig);
+  window_text(chan_b ? 'b' : 'A', locked || (millis() / BLINK_MS) % 2 == 0, dig, view_win, text);
   show(text);
 }
 
@@ -348,23 +371,16 @@ void edit(const DevState& d, uint8_t key) {
     start_write(d);
     return;
   }
-  // All 9 digits, MHz leading zeros blank (the 1 MHz digit always shows).
   char dig[EDIT_DIGITS + 1];
-  snprintf(dig, sizeof(dig), "%3lu%06lu", (unsigned long)(edit_hz / 1000000 % 1000),
-           (unsigned long)(edit_hz % 1000000));
+  nine_digits(edit_hz, dig);
   bool lit = ((millis() - mode_ms) / BLINK_MS) % 2 == 0;
   if (!lit)
     dig[cursor] = ' ';
   else if (dig[cursor] == ' ')
     dig[cursor] = '0';  // a blank leading digit shows 0 while selected
-  char text[32], *o = text;
+  char text[32];
   // Editing both outputs: the letter alternates A / b.
-  *o++ = edit_both ? ((millis() / 500) % 2 ? 'b' : 'A') : (chan_b ? 'b' : 'A');
-  for (uint8_t i = win; i < win + WINDOW; i++) {
-    *o++ = dig[i];
-    if (i == MHZ_DIGIT) *o++ = '.';
-  }
-  *o = 0;
+  window_text(edit_both ? ((millis() / 500) % 2 ? 'b' : 'A') : (chan_b ? 'b' : 'A'), false, dig, win, text);
   show(text);
 }
 

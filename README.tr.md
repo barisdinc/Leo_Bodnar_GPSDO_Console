@@ -139,9 +139,9 @@ Bütün pinler `platformio.ini` içindeki `-DPIN_*` ayarlarıdır.
 
 | Tuş (ZLG kodu) | Normal mod | Frekans ayarı | Akım ayarı |
 |---|---|---|---|
-| 1. tuş (`05`) | – | bir hane sola | – |
+| 1. tuş (`05`) | A/b: haneler sola geri kayar | bir hane sola | – |
 | 2. tuş (`07`) | – | iptal (yazmadan çık) | iptal |
-| 3. tuş (`02`) | – | bir hane sağa | – |
+| 3. tuş (`02`) | A/b: gizli 10 Hz / 1 Hz hanelerini gösterir | bir hane sağa | – |
 | 4. tuş (`04`) | A ↔ b | – | – |
 | Encoder butonu (`06`) | ayara gir (çift tık: iki çıkış birden) | hesapla ve yaz | yaz |
 | Encoder çevirme | sayfa: A → b → IP → Akım → A … | yanıp sönen haneyi değiştir | 8/16/24/32 mA |

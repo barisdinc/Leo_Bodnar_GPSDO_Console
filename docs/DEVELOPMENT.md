@@ -13,7 +13,7 @@ Kaldığımız yerden devam etmek için durum, çalışma şekli ve açık konul
   iki çıkış, akım sayfası
 - Wi-Fi istemci / erişim noktası, ağ tarama, web arayüzü, web'den firmware
 
-Son yüklenen firmware: `2026-12-08 09:41:39`: yeni koyu web arayüzü (ortak
+Son yüklenen firmware: `2026-12-08 10:05:55`: A/b sayfasında `02` / `05` gizli 10 Hz / 1 Hz hanelerini gösterir (ayar ekranı gibi); yeni koyu web arayüzü (ortak
 `/s.css`), A/b sayfasında harften sonraki nokta (çıkış açık; PLL kilitliyse
 sabit, değilse yanıp söner), web etiketleri "Port Led Blink", "Stop Blink",
 "Hesapla (Calculate)".
