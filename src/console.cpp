@@ -5,6 +5,8 @@
 //                "IP 192.168.1.20" (scrolling) = Wi-Fi address,
 //                "I 16 mA" = output drive level (KEY_ENC: encoder picks
 //                8/16/24/32 mA, the number blinks, KEY_ENC writes it).
+//              A decimal point after the letter means the output is on:
+//              steady when the PLL is locked, blinking when it is not.
 //              KEY_AB (04) switches A <-> b. KEY_ENC starts editing the shown output.
 // Edit mode:   the selected digit blinks. KEY_RIGHT (02) moves right, KEY_LEFT
 //              (05) moves left, the encoder changes the digit (with carry). Editing
@@ -229,6 +231,13 @@ void view(const DevState& d, uint8_t key) {
   }
   digits_of(output_hz(d, chan_b), cells);
   compose(cells, false, text);
+  // The output is on: a decimal point after the letter, steady while the PLL
+  // is locked, blinking while it is not.
+  bool locked = d.have_status && d.st.pll_lock;
+  if (locked || (millis() / BLINK_MS) % 2 == 0) {
+    memmove(text + 2, text + 1, strlen(text + 1) + 1);
+    text[1] = '.';
+  }
   show(text);
 }
 

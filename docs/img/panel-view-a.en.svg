@@ -8,7 +8,7 @@
 <polygon points="32.0,72.0 36.5,76.5 36.5,109.5 32.0,114.0 27.5,109.5 27.5,76.5" fill="#ff2a1a"/>
 <polygon points="32.0,30.0 36.5,34.5 36.5,67.5 32.0,72.0 27.5,67.5 27.5,34.5" fill="#ff2a1a"/>
 <polygon points="32.0,72.0 36.5,67.5 71.5,67.5 76.0,72.0 71.5,76.5 36.5,76.5" fill="#ff2a1a"/>
-<circle cx="86" cy="114" r="5" fill="#2a100e"/>
+<circle cx="86" cy="114" r="5" fill="#ff2a1a"/>
 <polygon points="104.0,30.0 108.5,25.5 143.5,25.5 148.0,30.0 143.5,34.5 108.5,34.5" fill="#2a100e"/>
 <polygon points="148.0,30.0 152.5,34.5 152.5,67.5 148.0,72.0 143.5,67.5 143.5,34.5" fill="#2a100e"/>
 <polygon points="148.0,72.0 152.5,76.5 152.5,109.5 148.0,114.0 143.5,109.5 143.5,76.5" fill="#2a100e"/>
@@ -73,5 +73,5 @@
 <text x="278" y="153" font-size="14" fill="#aaa">Güç</text>
 <circle cx="374" cy="148" r="7" fill="#30e040"/>
 <text x="388" y="153" font-size="14" fill="#aaa">Wi-Fi</text>
-<text x="24" y="180" font-size="15" fill="#ddd">Normal: OUT1 = 40 MHz</text>
+<text x="24" y="180" font-size="15" fill="#ddd">Normal: OUT1 = 40 MHz (A. = output on, PLL locked)</text>
 </svg>

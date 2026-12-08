@@ -189,76 +189,153 @@ void api_identify() {
 
 // ---- page ----
 
-const char PAGE[] = R"HTML(<!DOCTYPE html><html lang=tr><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1">
-<title>TA-GPS GPSDO</title><style>
-body{font-family:sans-serif;max-width:46em;margin:1em auto;padding:0 1em;color:#222}
-h2{margin:.2em 0}h3{margin:1.2em 0 .4em;border-bottom:1px solid #ccc}
-.top{display:flex;justify-content:space-between;align-items:baseline}
-.led{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:#bbb;vertical-align:middle;margin-right:.3em}
-.on{background:#2b2}.off{background:#d33}
-table{border-collapse:collapse}td,th{padding:.3em .5em;text-align:left}
-input[type=number],input[type=text]{width:9em;padding:.25em}
-input.w{width:12em}button{padding:.4em .9em;margin:.2em .3em .2em 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11em,1fr));gap:.5em 1em}
-.grid label{display:block;font-size:.85em;color:#555}
-.msg{min-height:1.3em;font-weight:bold}.bad{color:#c22}.good{color:#282}
-.mono{font-family:monospace}.dim{color:#777;font-size:.85em}
-</style></head><body>
-<div class=top><h2>TA-GPS GPSDO</h2><a href=/wifi>Wi-Fi ayarları</a></div>
-<p id=conn class=dim>Bağlanıyor…</p>
+// Shared stylesheet of every page (/s.css): dark "instrument" look, sizes
+// follow the browser width.
+const char CSS[] = R"CSS(
+:root{--bg:#0d0f12;--p1:#1c2027;--p2:#15181d;--line:#2c323b;--txt:#e7eaef;--dim:#8b94a1;
+--red:#ff3b2f;--amb:#ffb020;--ok:#35d05a;--bad:#ff4d4d;font-size:clamp(15px,.55vw + 10px,26px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+background:radial-gradient(70vw 40vw at 15% -10%,#24313f 0,transparent 60%),radial-gradient(60vw 40vw at 100% 0,#2a1d1a 0,transparent 55%),linear-gradient(#0e1013,#08090b)}
+a{color:var(--amb)}
+header{display:flex;align-items:center;flex-wrap:wrap;gap:1rem 1.5rem;padding:1rem 2.5vw;
+background:linear-gradient(#1d2128,#13161b);border-bottom:1px solid var(--line);box-shadow:0 4px 18px #0009}
+.logo{width:2.6rem;height:2.6rem;border-radius:.7rem;display:grid;place-items:center;font-weight:900;color:#000;
+background:radial-gradient(circle at 35% 30%,#ffd27a,var(--amb) 45%,#b86b00);box-shadow:0 0 18px #ffb02066}
+.brand{font-weight:800;font-size:1.45rem;letter-spacing:.05em;line-height:1.1}
+.brand small{display:block;font-weight:500;font-size:.55em;color:var(--dim);letter-spacing:.14em;text-transform:uppercase}
+nav{margin-left:auto;display:flex;flex-wrap:wrap;gap:.5rem}
+nav a{color:var(--txt);text-decoration:none;padding:.45rem 1rem;border:1px solid var(--line);border-radius:2rem;background:#ffffff08}
+nav a:hover,nav a.cur{border-color:var(--amb);color:var(--amb);box-shadow:0 0 12px #ffb02033}
+.badge{padding:.35rem .9rem;border-radius:2rem;font-size:.85rem;border:1px solid var(--line);background:#0007;color:var(--dim)}
+.badge.ok{color:var(--ok);border-color:#35d05a66}.badge.no{color:var(--bad);border-color:#ff4d4d66}
+main{padding:1.6rem 2.5vw 2rem;display:grid;gap:1.4rem;grid-template-columns:repeat(12,minmax(0,1fr))}
+.card{grid-column:span 12;position:relative;padding:1.3rem 1.5rem;border-radius:1.1rem;border:1px solid var(--line);
+background:linear-gradient(180deg,var(--p1),var(--p2));box-shadow:inset 0 1px 0 #ffffff12,0 12px 32px #0007}
+.card::after{content:"";position:absolute;inset:.35rem;border-radius:.8rem;border:1px solid #ffffff06;pointer-events:none}
+.card h3{margin:0 0 1rem;font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);
+display:flex;align-items:center;gap:.6rem}
+.card h3::before{content:"";width:.55rem;height:.55rem;border-radius:50%;background:var(--amb);box-shadow:0 0 10px var(--amb)}
+.card h3 .r{margin-left:auto;letter-spacing:.05em;text-transform:none}
+@media(min-width:1000px){.half{grid-column:span 6}.third{grid-column:span 4}.two{grid-column:span 8}}
+@media(max-width:999px){.seg{font-size:clamp(2rem,8.5vw,6rem)}.chan{font-size:clamp(1.6rem,6vw,4rem)}}
+.display{display:flex;align-items:baseline;gap:1.2rem;padding:1.1rem 1.4rem;border-radius:.7rem;overflow:hidden;
+background:linear-gradient(#060606,#0b0b0b);border:2px solid #000;box-shadow:inset 0 0 0 1px #2b2b2b,inset 0 8px 24px #000}
+.chan{font:900 clamp(1.8rem,3.4vw,4.4rem)/1 ui-monospace,Consolas,monospace;color:var(--amb);text-shadow:0 0 14px #ffb02099}
+.seg{position:relative;z-index:0;white-space:pre;font:700 clamp(2.1rem,4.8vw,6.6rem)/1 ui-monospace,"Cascadia Mono",Consolas,monospace;
+color:var(--red);text-shadow:0 0 6px var(--red),0 0 24px #ff3b2f99}
+.seg::before{content:attr(data-ghost);position:absolute;left:0;top:0;z-index:-1;color:#ff3b2f14;text-shadow:none}
+.seg.off{color:#4a1713;text-shadow:none}
+.unit{color:var(--dim);font-size:clamp(1rem,1.5vw,2rem);margin-left:auto}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem 1rem;margin-top:1rem}
+.lamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.8rem}
+.lamp{display:flex;align-items:center;gap:.7rem;padding:.8rem 1rem;border-radius:.8rem;border:1px solid var(--line);background:#0006}
+.lamp b{font-size:1.4rem}
+.led{flex:none;width:1.2rem;height:1.2rem;border-radius:50%;background:#3a3f46;box-shadow:inset 0 -2px 4px #000a}
+.led.on{background:radial-gradient(circle at 35% 35%,#c8ffd3,#2fd14f 45%,#10661c);box-shadow:0 0 16px var(--ok)}
+.led.off{background:radial-gradient(circle at 35% 35%,#ffc0c0,#e33 45%,#6b0000);box-shadow:0 0 16px var(--bad);animation:bl .2s steps(1) infinite alternate}
+@keyframes bl{50%{opacity:.25}}
+.big{font:800 2.2rem/1 ui-monospace,Consolas,monospace;color:var(--amb);text-shadow:0 0 12px #ffb02066}
+button{font:inherit;color:var(--txt);cursor:pointer;padding:.6rem 1.15rem;border-radius:.65rem;border:1px solid #3b434f;
+background:linear-gradient(#2b313a,#1d2229);box-shadow:inset 0 1px 0 #ffffff14,0 2px 6px #0006}
+button:hover{border-color:var(--amb);color:#fff}
+button:active{transform:translateY(1px)}
+button.pri{font-weight:700;color:#fff;border-color:#ff7a5c;background:linear-gradient(#ff5b3d,#cf2f1c);box-shadow:0 0 20px #ff3b2f55}
+input,select{font:inherit;width:100%;padding:.55rem .75rem;border-radius:.55rem;color:var(--txt);background:#0a0c0f;border:1px solid #343c47}
+input:focus,select:focus{outline:none;border-color:var(--amb);box-shadow:0 0 0 3px #ffb02030}
+select{width:auto}
+label.f{display:block;margin-bottom:.35rem;font-size:.78rem;color:var(--dim);letter-spacing:.03em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(12rem,1fr));gap:1rem 1.3rem}
+.sw{display:inline-flex;align-items:center;gap:.6rem;cursor:pointer;user-select:none}
+.sw input{display:none}
+.sw span{width:3.1rem;height:1.7rem;border-radius:1rem;background:#2a2f37;border:1px solid #3b434f;position:relative;transition:.2s}
+.sw span::after{content:"";position:absolute;top:.17rem;left:.2rem;width:1.25rem;height:1.25rem;border-radius:50%;background:#9aa3af;transition:.2s}
+.sw input:checked+span{background:#1d5a2a;border-color:var(--ok);box-shadow:0 0 12px #35d05a55}
+.sw input:checked+span::after{left:1.6rem;background:#d9ffe1}
+table.plan{border-collapse:collapse;width:100%;font-family:ui-monospace,Consolas,monospace}
+.plan td{padding:.55rem .7rem;border-bottom:1px solid var(--line)}
+.plan td:first-child{color:var(--amb);font-weight:700}.plan td:nth-child(2){text-align:right}
+.plan td:last-child{color:var(--dim);font-size:.85em}
+.msg{min-height:1.5em;font-weight:700}.good{color:var(--ok)}.bad{color:var(--bad)}
+.dim{color:var(--dim);font-size:.88em}.mono{font-family:ui-monospace,Consolas,monospace}
+.n{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.8rem 1rem;margin:.4rem 0;cursor:pointer;
+border-radius:.7rem;border:1px solid var(--line);background:#0005}
+.n:hover{border-color:var(--amb);background:#ffb0200d}.n span{color:var(--dim);white-space:nowrap}
+progress{width:100%;height:1.1rem;accent-color:var(--amb)}
+footer{padding:0 2.5vw 2rem;color:var(--dim);font-size:.8rem;text-align:center}
+)CSS";
 
-<h3>Durum</h3>
-<p><span id=sat class=led></span>GPS kilidi &nbsp; <span id=pll class=led></span>PLL kilidi
-&nbsp; Kayıp sayacı: <b id=loss>-</b></p>
+// Common start of every page: doctype, viewport, title and the stylesheet.
+#define PAGE_HEAD(TITLE) "<!DOCTYPE html><html lang=tr><head><meta charset=utf-8>" \
+  "<meta name=viewport content=\"width=device-width,initial-scale=1\">" \
+  "<title>" TITLE "</title><link rel=stylesheet href=/s.css></head><body>"
 
-<h3>Çıkışlar <span class=dim>(cihazdaki değerler)</span></h3>
-<table><tr><th></th><th>Frekans (Hz)</th><th>Açık</th><th></th></tr>
-<tr><td>OUT1</td><td class=mono id=cur1>-</td><td><input type=checkbox id=out1></td>
-<td><button onclick="ident(1)">Tanımla</button></td></tr>
-<tr><td>OUT2</td><td class=mono id=cur2>-</td><td><input type=checkbox id=out2></td>
-<td><button onclick="ident(2)">Tanımla</button></td></tr></table>
-<p>Çıkış seviyesi: <select id=level><option value=0>8 mA</option><option value=1>16 mA</option>
+const char PAGE[] = PAGE_HEAD("TA-GPS GPSDO") R"HTML(
+<header><div class=logo>G</div><div class=brand>TA-GPS GPSDO<small>OH2UDS / TA7W · Leo Bodnar GPS Reference Clock</small></div>
+<span id=conn class=badge>Bağlanıyor…</span>
+<nav><a class=cur href=/>Panel</a><a href=/wifi>Wi-Fi</a><a href=/update>Firmware</a></nav></header>
+<main>
+
+<section class="card half"><h3>Çıkış A <span class=r>OUT1</span></h3>
+<div class=display><span class=chan>A</span><span id=cur1 class=seg data-ghost="888.888888">   -      </span><span class=unit>MHz</span></div>
+<div class=row><label class=sw><input type=checkbox id=out1><span></span>Açık</label>
+<button onclick="ident(1)">Port Led Blink</button></div></section>
+
+<section class="card half"><h3>Çıkış B <span class=r>OUT2</span></h3>
+<div class=display><span class=chan>b</span><span id=cur2 class=seg data-ghost="888.888888">   -      </span><span class=unit>MHz</span></div>
+<div class=row><label class=sw><input type=checkbox id=out2><span></span>Açık</label>
+<button onclick="ident(2)">Port Led Blink</button></div></section>
+
+<section class="card third"><h3>Durum</h3>
+<div class=lamps>
+<div class=lamp><span id=sat class=led></span>GPS kilidi</div>
+<div class=lamp><span id=pll class=led></span>PLL kilidi</div>
+<div class=lamp>Kayıp sayacı&nbsp;<b id=loss class=big>-</b></div>
+</div>
+<div class=row><label class=f style="margin:0">Çıkış akımı</label>
+<select id=level><option value=0>8 mA</option><option value=1>16 mA</option>
 <option value=2>24 mA</option><option value=3>32 mA</option></select>
-&nbsp;<button onclick="ident(0)">Tanımlamayı durdur</button></p>
+<button onclick="ident(0)">Stop Blink</button></div></section>
 
-<h3>Frekans planlayıcı</h3>
+<section class="card two"><h3>Frekans planlayıcı</h3>
 <div class=grid>
-<div><label>GPS referansı fin (Hz)</label><input id=fin type=number min=10000 max=16000000></div>
-<div><label>OUT1 hedef (Hz)</label><input id=f1 type=number class=w></div>
-<div><label>OUT2 hedef (Hz)</label><input id=f2 type=number class=w></div>
+<div><label class=f>GPS referansı fin (Hz)</label><input id=fin type=number min=10000 max=16000000></div>
+<div><label class=f>OUT1 hedef (Hz)</label><input id=f1 type=number></div>
+<div><label class=f>OUT2 hedef (Hz)</label><input id=f2 type=number></div>
 </div>
-<p><button onclick="find()">Bul (Find)</button> <span class=dim>PLL bölücülerini hesaplar, cihaza yazmaz.</span></p>
+<div class=row><button onclick="find()">Hesapla (Calculate)</button><span class=dim>PLL bölücülerini hesaplar, cihaza yazmaz.</span></div></section>
 
-<h3>PLL ayarları</h3>
+<section class=card><h3>PLL ayarları</h3>
 <div class=grid>
-<div><label>N3 (N31) giriş bölücü</label><input id=n3 type=number min=1></div>
-<div><label>N2_HS (4..11)</label><input id=n2_hs type=number min=4 max=11></div>
-<div><label>N2_LS (çift)</label><input id=n2_ls type=number min=2></div>
-<div><label>N1_HS (4..11)</label><input id=n1_hs type=number min=4 max=11></div>
-<div><label>NC1_LS (1 ya da çift)</label><input id=nc1_ls type=number min=1></div>
-<div><label>NC2_LS (1 ya da çift)</label><input id=nc2_ls type=number min=1></div>
-<div><label>BW (BWSEL 0..15)</label><input id=bw type=number min=0 max=15></div>
-<div><label>SKEW</label><input id=skew type=number min=0></div>
+<div><label class=f>N3 (N31) giriş bölücü</label><input id=n3 type=number min=1></div>
+<div><label class=f>N2_HS (4..11)</label><input id=n2_hs type=number min=4 max=11></div>
+<div><label class=f>N2_LS (çift)</label><input id=n2_ls type=number min=2></div>
+<div><label class=f>N1_HS (4..11)</label><input id=n1_hs type=number min=4 max=11></div>
+<div><label class=f>NC1_LS (1 ya da çift)</label><input id=nc1_ls type=number min=1></div>
+<div><label class=f>NC2_LS (1 ya da çift)</label><input id=nc2_ls type=number min=1></div>
+<div><label class=f>BW (BWSEL 0..15)</label><input id=bw type=number min=0 max=15></div>
+<div><label class=f>SKEW</label><input id=skew type=number min=0></div>
 </div>
-<table class=mono>
-<tr><td>F3</td><td id=pf3>-</td><td class=dim>10 kHz – 2 MHz</td></tr>
-<tr><td>Fosc</td><td id=pfosc>-</td><td class=dim>4.85 – 5.67 GHz</td></tr>
-<tr><td>OUT1</td><td id=pout1>-</td><td class=dim>450 Hz – 808 MHz</td></tr>
-<tr><td>OUT2</td><td id=pout2>-</td><td class=dim></td></tr></table>
+<table class=plan style="margin-top:1.2rem">
+<tr><td>F3</td><td id=pf3>-</td><td>10 kHz – 2 MHz</td></tr>
+<tr><td>Fosc</td><td id=pfosc>-</td><td>4.85 – 5.67 GHz</td></tr>
+<tr><td>OUT1</td><td id=pout1>-</td><td>450 Hz – 808 MHz</td></tr>
+<tr><td>OUT2</td><td id=pout2>-</td><td>450 Hz – 808 MHz</td></tr></table>
 <p class=msg id=msg></p>
-<p><button onclick="apply()"><b>Uygula (cihaza yaz)</b></button>
-<button onclick="load()">Cihazdan oku</button></p>
+<div class=row><button class=pri onclick="apply()">Uygula (cihaza yaz)</button>
+<button onclick="load()">Cihazdan oku</button></div></section>
 
-<h3>Firmware</h3>
-<p class=dim>Pico firmware: <span id=fw>-</span> &nbsp; <a href=/update>Firmware güncelle</a></p>
+</main>
+<footer>Pico firmware <span id=fw class=mono>-</span> · <a href=/update>Firmware güncelle</a></footer>
 
 <script>
 const F=['fin','n3','n2_hs','n2_ls','n1_hs','nc1_ls','nc2_ls','bw','skew'];
 const $=id=>document.getElementById(id);
-let dev=null,loaded=false,seq=-1;
+let dev=null,loaded=false;
 function fmt(s){if(s==null)return'-';let[a,b]=String(s).split('.');
  a=a.replace(/\B(?=(\d{3})+(?!\d))/g,' ');return b&&+b?a+'.'+b:a}
+function seg(e,hz,on){e.textContent=hz==null?'   -      ':(hz/1e6).toFixed(6).padStart(10,' ');
+ e.className='seg'+(on?'':' off')}
 function setLed(e,v){e.className='led '+(v==null?'':v?'on':'off')}
 function msg(t,ok){const m=$('msg');m.textContent=t||'';m.className='msg '+(ok?'good':'bad')}
 function form(){const p=new URLSearchParams();for(const k of F)p.set(k,$(k).value);
@@ -271,14 +348,14 @@ function showPlan(p){$('pf3').textContent=fmt(p.f3)+' Hz';$('pfosc').textContent
 async function post(url,p){const r=await fetch(url,{method:'POST',body:p});return r.json()}
 function load(){if(!dev||!dev.have_cfg)return;fill(dev.cfg);showPlan(dev.plan);
  $('f1').value=Math.round(dev.plan.fout1);$('f2').value=Math.round(dev.plan.fout2);msg('')}
+function badge(t,c){const b=$('conn');b.textContent=t;b.className='badge '+c}
 async function poll(){try{const d=await (await fetch('/api/status')).json();dev=d;
- $('conn').textContent=d.connected?'GPSDO bağlı':'GPSDO bağlı değil (USB)';
+ if(d.connected)badge('GPSDO bağlı','ok');else badge('GPSDO bağlı değil (USB)','no');
  setLed($('sat'),d.have_status?d.sat:null);setLed($('pll'),d.have_status?d.pll:null);
  $('loss').textContent=d.have_status?d.loss:'-';$('fw').textContent=d.fw;
- if(d.have_cfg){$('cur1').textContent=fmt(d.plan.fout1)+(d.cfg.out1?'':' (kapalı)');
-  $('cur2').textContent=fmt(d.plan.fout2)+(d.cfg.out2?'':' (kapalı)');
+ if(d.have_cfg){seg($('cur1'),d.plan.fout1,d.cfg.out1);seg($('cur2'),d.plan.fout2,d.cfg.out2);
   if(!loaded){loaded=true;load()}}}
- catch(e){$('conn').textContent='Cihaza ulaşılamıyor'}}
+ catch(e){badge('Cihaza ulaşılamıyor','no')}}
 let t=null;function check(){clearTimeout(t);t=setTimeout(async()=>{
  const r=await post('/api/check',form());if(r.ok)showPlan(r.plan);else msg('Eksik alan: '+r.error)},300)}
 for(const k of F)$(k).addEventListener('input',check);
@@ -291,28 +368,23 @@ async function apply(){msg('Yazılıyor…',true);try{const r=await post('/api/a
  if(r.ok){fill(r.cfg);msg('Cihaza yazıldı.',true);poll()}else msg('Hata: '+r.error)}
  catch(e){msg('Hata: cihaza ulaşılamadı')}}
 async function ident(b){const r=await post('/api/identify',new URLSearchParams({bits:b}));
- msg(r.ok?(b?'OUT'+b+' LED\'i yanıp sönüyor.':'Tanımlama durdu.'):'Hata: '+r.error,r.ok)}
+ msg(r.ok?(b?'OUT'+b+' LED\'i yanıp sönüyor.':'Blink durdu.'):'Hata: '+r.error,r.ok)}
 poll();setInterval(poll,1000);
 </script></body></html>
 )HTML";
 
-const char UPDATE_PAGE[] = R"HTML(<!DOCTYPE html><html lang=tr><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width,initial-scale=1">
-<title>TA-GPS firmware</title><style>
-body{font-family:sans-serif;max-width:36em;margin:1em auto;padding:0 1em;color:#222}
-button{padding:.5em 1em}progress{width:100%;height:1.2em}
-.msg{font-weight:bold;min-height:1.3em}.bad{color:#c22}.good{color:#282}.dim{color:#777;font-size:.9em}
-</style></head><body>
-<h2>Firmware güncelle</h2><p><a href=/>&larr; GPSDO ayarları</a></p>
-<p class=dim>Şu anki firmware: <span id=fw>-</span></p>
+const char UPDATE_PAGE[] = PAGE_HEAD("TA-GPS firmware") R"HTML(
+<header><div class=logo>G</div><div class=brand>TA-GPS GPSDO<small>Firmware güncelleme</small></div>
+<nav><a href=/>Panel</a><a href=/wifi>Wi-Fi</a><a class=cur href=/update>Firmware</a></nav></header>
+<main><section class=card><h3>Firmware güncelle <span class=r>şu an: <span id=fw class=mono>-</span></span></h3>
 <p>Derlenmiş <b>firmware.bin</b> dosyasını seç
 (<code>.pio/build/picow/firmware.bin</code>; <code>.bin.gz</code> de olur, UF2 olmaz).</p>
-<p><input type=file id=file accept=".bin,.gz"></p>
-<p><button onclick="up()">Yükle ve yeniden başlat</button></p>
-<progress id=prog max=100 value=0></progress>
+<div class=row><input type=file id=file accept=".bin,.gz" style="max-width:32rem">
+<button class=pri onclick="up()">Yükle ve yeniden başlat</button></div>
+<div class=row><progress id=prog max=100 value=0></progress></div>
 <p class=msg id=msg></p>
 <p class=dim>Yükleme bitince cihaz yeniden başlar, yeni firmware'i yerine kopyalar
-(birkaç saniye) ve açılış gösterisiyle açılır. Bu sırada gücü kesme.</p>
+(birkaç saniye) ve açılış gösterisiyle açılır. Bu sırada gücü kesme.</p></section></main>
 <script>
 const $=id=>document.getElementById(id);
 fetch('/api/status').then(r=>r.json()).then(d=>$('fw').textContent=d.fw).catch(()=>{});
@@ -330,6 +402,11 @@ function up(){const f=$('file').files[0];if(!f)return msg('Önce bir dosya seç.
 </script></body></html>
 )HTML";
 
+void css() {
+  srv().sendHeader("Cache-Control", "no-cache");
+  srv().send(200, "text/css; charset=utf-8", CSS);
+}
+
 void update_page() {
   srv().sendHeader("Cache-Control", "no-store");
   srv().send(200, "text/html; charset=utf-8", UPDATE_PAGE);
@@ -344,6 +421,7 @@ void page() {
 
 void web_setup() {
   srv().on("/", HTTP_GET, page);
+  srv().on("/s.css", HTTP_GET, css);
   srv().on("/api/status", HTTP_GET, api_status);
   srv().on("/api/check", HTTP_POST, api_check);
   srv().on("/api/find", HTTP_POST, api_find);

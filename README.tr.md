@@ -41,6 +41,28 @@ ve Windows yazılımının haberleşmesini dinleyerek (sniff) Leo Bodnar'ın
 haberleşme mantığını çıkardım. Sonunda web arayüzünden kontrol ve firmware
 güncelleme gibi pek çok özelliği oldu.
 
+## Fotoğraflar
+
+![VICTOR kutusunun içi: frekansmetre kartı, Pico W'lu ön panel ve Leo Bodnar GPSDO](docs/photos/inside-overview.jpeg)
+
+<table>
+<tr>
+<td width="33%"><img src="docs/photos/case-open.jpeg" alt="Açık kutu"><br>VICTOR kutusu açık: frekansmetrenin kendi kartı ve ön panel</td>
+<td width="33%"><img src="docs/photos/case-pinout-notes.jpeg" alt="Bağlantı notları"><br>Panel konnektörünün bacak bağlantılarını çıkarırken</td>
+<td width="33%"><img src="docs/photos/panel-back.jpeg" alt="Panelin arkası"><br>Panelin arkası: ZLG7289A ve yassı kablo</td>
+</tr>
+<tr>
+<td><img src="docs/photos/panel-arduino-test.jpeg" alt="Tezgâhta panel"><br>Panelin tezgâhta Arduino UNO ile ilk denemeleri</td>
+<td><img src="docs/photos/panel-power.jpeg" alt="Panel beslemesi"><br>Panelin 5 V besleme konnektörü</td>
+<td><img src="docs/photos/oled-prototype.jpeg" alt="OLED denemesi"><br>7-segment'te kalmadan önce OLED ekran ve encoder ile breadboard denemesi</td>
+</tr>
+</table>
+
+[![Video: panelin ilk denemesi](docs/photos/panel-first-test.jpg)](docs/photos/panel-first-test.mp4)
+
+Video ([panel-first-test.mp4](docs/photos/panel-first-test.mp4)): panelin ilk
+denemesi, açılış yazısı kayarak geçiyor.
+
 ## İçindekiler
 
 1. [Donanım ve bağlantılar](#donanım-ve-bağlantılar)
@@ -57,7 +79,7 @@ güncelleme gibi pek çok özelliği oldu.
 | Parça | Not |
 |---|---|
 | Raspberry Pi **Pico W** (RP2040 + CYW43) | Wi-Fi PIO0'ı kullanır, USB host PIO1'de |
-| ZLG7289A / HD7279A paneli | 8 haneli 7-segment + tuşlar, 5 V ile beslenir |
+| ZLG7289A / HD7279A paneli | 8 haneli 7-segment + tuşlar, 5 V ile beslenir; 3.3 V Pico ile arasında seviye dönüştürücü var |
 | EC-11 döner encoder | butonu panelin tuş matrisine bağlı |
 | 4 durum LED'i | her biri Pico'nun bir pinine (eski transistör devre dışı) |
 | Dişi USB-A konnektör | GPSDO buraya takılır |
@@ -139,7 +161,7 @@ GPSDO takılı değilken LED1 ve LED2 hızlı yanıp söner.
 
 | Görünüm | Anlamı |
 |---|---|
-| ![A](docs/img/panel-view-a.svg) | OUT1 (A), MHz, 100 Hz çözünürlük |
+| ![A](docs/img/panel-view-a.svg) | OUT1 (A), MHz, 100 Hz çözünürlük. Harften sonraki nokta çıkışın açık olduğunu gösterir: PLL kilitliyse sabit, değilse yanıp söner |
 | ![b](docs/img/panel-view-b.svg) | OUT2 (b) |
 | ![IP](docs/img/panel-view-ip.svg) | IP adresi, kayarak (`IP …` ağa bağlı, `AP …` erişim noktası, `nO nEt` bağlantı yok) |
 | ![Akım](docs/img/panel-view-level.svg) | Çıkış akımı |
@@ -219,9 +241,9 @@ Cihazın adresini tarayıcıda aç. Resmi Windows programının işlevleri:
 ![Web arayüzü](docs/img/web-main.png)
 
 - **Durum:** GPS / PLL kilidi, kayıp sayacı (saniyede bir güncellenir)
-- **Çıkışlar:** OUT1 / OUT2 frekansı, aç/kapat, **Tanımla** (çıkışın LED'ini
+- **Çıkışlar:** OUT1 / OUT2 frekansı, aç/kapat, **Port Led Blink** (çıkışın LED'ini
   yakıp söndürür), çıkış seviyesi 8/16/24/32 mA
-- **Frekans planlayıcı:** GPS referansı + iki hedef frekans → **Bul (Find)**
+- **Frekans planlayıcı:** GPS referansı + iki hedef frekans → **Hesapla (Calculate)**
   PLL bölücülerini hesaplar (cihaza yazmaz)
 - **PLL ayarları:** N3, N2_HS, N2_LS, N1_HS, NC1_LS, NC2_LS, BW, SKEW;
   F3 / Fosc / çıkışlar ve sınır kontrolü yazarken hesaplanır

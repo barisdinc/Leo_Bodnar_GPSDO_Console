@@ -122,8 +122,8 @@ def edit_text(letter, hz, win=0):
 
 EXAMPLES = [
     ("boot", "OH2UDS/T", (), "Açılış: OH2UDS/TA7W GPSDO kayarak geçer", "Boot: OH2UDS/TA7W GPSDO scrolls past"),
-    ("view-a", "A 40.0000", (), "Normal: OUT1 = 40 MHz", "Normal: OUT1 = 40 MHz"),
-    ("view-b", "b140.0000", (), "Normal: OUT2 = 140 MHz (04 ile A <-> b)", "Normal: OUT2 = 140 MHz (key 04 toggles A <-> b)"),
+    ("view-a", "A. 40.0000", (), "Normal: OUT1 = 40 MHz (A. = çıkış açık, PLL kilitli)", "Normal: OUT1 = 40 MHz (A. = output on, PLL locked)"),
+    ("view-b", "b.140.0000", (), "Normal: OUT2 = 140 MHz (04 ile A <-> b)", "Normal: OUT2 = 140 MHz (key 04 toggles A <-> b)"),
     ("view-ip", "IP 192.16", (), "IP sayfası (kayarak): IP 192.168.50.251", "IP page (scrolling): IP 192.168.50.251"),
     ("view-ap", "AP 192.16", (), "Erişim noktası modunda: AP 192.168.4.1", "In access point mode: AP 192.168.4.1"),
     ("view-level", "I 16 mA", (), "Akım sayfası: çıkış seviyesi 16 mA", "Current page: output drive 16 mA"),

@@ -13,7 +13,12 @@ Kaldığımız yerden devam etmek için durum, çalışma şekli ve açık konul
   iki çıkış, akım sayfası
 - Wi-Fi istemci / erişim noktası, ağ tarama, web arayüzü, web'den firmware
 
-Son yüklenen firmware: `2026-12-08 09:11:30` (`07` iptal, `04` A/b).
+Son yüklenen firmware: `2026-12-08 09:41:39`: yeni koyu web arayüzü (ortak
+`/s.css`), A/b sayfasında harften sonraki nokta (çıkış açık; PLL kilitliyse
+sabit, değilse yanıp söner), web etiketleri "Port Led Blink", "Stop Blink",
+"Hesapla (Calculate)".
+
+Donanım: 5 V panel ile 3.3 V Pico arasında seviye dönüştürücü var.
 LED5 de cihazın nerede olduğunu söyler: sabitse ev ağında, yanıp sönüyorsa `TA-GPS`.
 
 Tuşlar: `05` sol, `07` iptal, `02` sağ, `04` A/b, `06` encoder butonu

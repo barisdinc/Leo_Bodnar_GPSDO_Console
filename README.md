@@ -43,6 +43,28 @@ and by sniffing the communication of the Windows software, I worked out how
 the Leo Bodnar talks over USB. In the end it gained many features, like
 control and firmware update from a web interface.
 
+## Photos
+
+![Inside the VICTOR case: counter board, front panel with the Pico W, and the Leo Bodnar GPSDO](docs/photos/inside-overview.jpeg)
+
+<table>
+<tr>
+<td width="33%"><img src="docs/photos/case-open.jpeg" alt="Case open"><br>The VICTOR case open: the counter's own board and the front panel</td>
+<td width="33%"><img src="docs/photos/case-pinout-notes.jpeg" alt="Pinout notes"><br>Working out the panel connector pinout</td>
+<td width="33%"><img src="docs/photos/panel-back.jpeg" alt="Panel back"><br>Back of the panel: ZLG7289A and the ribbon cable</td>
+</tr>
+<tr>
+<td><img src="docs/photos/panel-arduino-test.jpeg" alt="Panel on the bench"><br>First tests of the panel on the bench, driven from an Arduino UNO</td>
+<td><img src="docs/photos/panel-power.jpeg" alt="Panel power"><br>The panel's 5 V supply connector</td>
+<td><img src="docs/photos/oled-prototype.jpeg" alt="OLED prototype"><br>Breadboard try with an OLED screen and encoder, before staying with the 7-segment display</td>
+</tr>
+</table>
+
+[![Video: first panel test](docs/photos/panel-first-test.jpg)](docs/photos/panel-first-test.mp4)
+
+Video ([panel-first-test.mp4](docs/photos/panel-first-test.mp4)): the panel's
+first test, with the boot text scrolling past.
+
 ## Contents
 
 1. [Hardware and wiring](#hardware-and-wiring)
@@ -59,7 +81,7 @@ control and firmware update from a web interface.
 | Part | Note |
 |---|---|
 | Raspberry Pi **Pico W** (RP2040 + CYW43) | Wi-Fi uses PIO0, the USB host runs on PIO1 |
-| ZLG7289A / HD7279A panel | 8-digit 7-segment + keys, 5 V supply |
+| ZLG7289A / HD7279A panel | 8-digit 7-segment + keys, 5 V supply; a level shifter sits between it and the 3.3 V Pico |
 | EC-11 rotary encoder | its push switch is in the panel's key matrix |
 | 4 status LEDs | each on its own Pico pin (the old driver transistor is bypassed) |
 | Female USB-A connector | the GPSDO plugs in here |
@@ -141,7 +163,7 @@ While no GPSDO is plugged in, LED1 and LED2 blink fast.
 
 | Display | Meaning |
 |---|---|
-| ![A](docs/img/panel-view-a.en.svg) | OUT1 (A), MHz, 100 Hz resolution |
+| ![A](docs/img/panel-view-a.en.svg) | OUT1 (A), MHz, 100 Hz resolution. The point after the letter means the output is on: steady when the PLL is locked, blinking when not |
 | ![b](docs/img/panel-view-b.en.svg) | OUT2 (b) |
 | ![IP](docs/img/panel-view-ip.en.svg) | IP address, scrolling (`IP …` joined, `AP …` access point, `nO nEt` no network) |
 | ![Current](docs/img/panel-view-level.en.svg) | Output drive current |
@@ -226,10 +248,10 @@ features:
 ![Web interface](docs/img/web-main.png)
 
 - **Durum (status):** GPS / PLL lock, loss counter (updated every second)
-- **Çıkışlar (outputs):** OUT1 / OUT2 frequency, enable, **Tanımla**
+- **Çıkışlar (outputs):** OUT1 / OUT2 frequency, enable, **Port Led Blink**
   (identify: blinks the output's LED), output drive 8/16/24/32 mA
 - **Frekans planlayıcı (planner):** GPS reference + two target frequencies →
-  **Bul (Find)** computes the PLL dividers (does not write)
+  **Hesapla (Calculate)** computes the PLL dividers (does not write)
 - **PLL ayarları (PLL settings):** N3, N2_HS, N2_LS, N1_HS, NC1_LS, NC2_LS,
   BW, SKEW; F3 / Fosc / outputs and limit checks update while typing
 - **Uygula** (apply, write to the device) / **Cihazdan oku** (read back)

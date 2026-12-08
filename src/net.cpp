@@ -153,17 +153,16 @@ String html_escape(const String& s) {
   return o;
 }
 
+// Wi-Fi pages use the shared stylesheet /s.css (src/web.cpp).
 void send_page(const String& body) {
   server.send(200, "text/html; charset=utf-8",
-              "<!DOCTYPE html><html><head><meta charset=utf-8>"
+              "<!DOCTYPE html><html lang=tr><head><meta charset=utf-8>"
               "<meta name=viewport content='width=device-width,initial-scale=1'>"
-              "<title>TA-GPS</title><style>body{font-family:sans-serif;max-width:28em;margin:1em auto;padding:0 1em}"
-              "input{width:100%;padding:.4em;margin:.2em 0 .8em;box-sizing:border-box}"
-              "button{padding:.5em 1em;margin-right:.5em}"
-              ".n{display:flex;justify-content:space-between;padding:.6em .4em;border-bottom:1px solid #ddd;cursor:pointer}"
-              ".n:hover{background:#eef}.n span{color:#666;white-space:nowrap;margin-left:1em}"
-              "</style></head><body><h2>TA-GPS Wi-Fi</h2><p><a href=/>&larr; GPSDO ayarları</a></p>" +
-                  body + "</body></html>");
+              "<title>TA-GPS Wi-Fi</title><link rel=stylesheet href=/s.css></head><body>"
+              "<header><div class=logo>G</div><div class=brand>TA-GPS GPSDO<small>Wi-Fi ayarları</small></div>"
+              "<nav><a href=/>Panel</a><a class=cur href=/wifi>Wi-Fi</a><a href=/update>Firmware</a></nav></header>"
+              "<main>" +
+                  body + "</main></body></html>");
 }
 
 void reboot_soon() {
@@ -174,11 +173,15 @@ void reboot_soon() {
 void handle_root() {
   String b;
   if (mode == NET_STA)
-    b += "<p>Bağlı ağ: <b>" + html_escape(creds.ssid) + "</b><br>IP: " + WiFi.localIP().toString() + "</p>";
+    b += "<section class=card><h3>Bağlantı</h3><div class=lamps><div class=lamp><span class='led on'></span>Bağlı ağ&nbsp;<b>" +
+         html_escape(creds.ssid) + "</b></div><div class=lamp>IP&nbsp;<b class=mono>" + WiFi.localIP().toString() +
+         "</b></div></div></section>";
   else
-    b += "<p>Erişim noktası modu (<b>" + String(AP_SSID) + "</b>).</p>";
+    b += "<section class=card><h3>Bağlantı</h3><div class=lamps><div class=lamp><span class='led off'></span>Erişim noktası modu&nbsp;<b>" +
+         String(AP_SSID) + "</b></div><div class=lamp>IP&nbsp;<b class=mono>" + WiFi.softAPIP().toString() +
+         "</b></div></div></section>";
   if (!scanned) scan();
-  b += "<h3>Çevredeki ağlar</h3>";
+  b += "<section class='card half'><h3>Çevredeki ağlar</h3>";
   if (scan_failed)
     b += "<p>Tarama başarısız oldu.</p>";
   else if (networks.empty())
@@ -188,14 +191,15 @@ void handle_root() {
          html_escape(n.ssid) + "<span>" + bars(n.rssi) + " " + String(n.rssi) + " dBm" +
          (n.open ? " açık" : " 🔒") + "</span></div>";
   }
-  b += "<form method=post action=/scan><p><button>Yeniden tara</button></p></form>"
-       "<h3>Bağlan</h3>"
+  b += "<form method=post action=/scan><div class=row><button>Yeniden tara</button></div></form></section>"
+       "<section class='card half'><h3>Bağlan</h3>"
        "<form method=post action=/save>"
-       "<label>Ağ adı (SSID): listeden seç ya da yaz</label><input id=s name=ssid maxlength=32 value=\"" +
+       "<label class=f>Ağ adı (SSID): listeden seç ya da yaz</label><input id=s name=ssid maxlength=32 value=\"" +
        html_escape(load_creds() ? creds.ssid : "") +
-       "\"><label>Şifre (açık ağda boş bırak)</label><input id=p name=pass type=password maxlength=64>"
-       "<button>Kaydet ve yeniden başlat</button></form>"
-       "<form method=post action=/forget><p><button>Kayıtlı ağı sil</button></p></form>"
+       "\"><p></p><label class=f>Şifre (açık ağda boş bırak)</label><input id=p name=pass type=password maxlength=64>"
+       "<div class=row><button class=pri>Kaydet ve yeniden başlat</button></div></form>"
+       "<form method=post action=/forget><div class=row><button>Kayıtlı ağı sil</button>"
+       "<span class=dim>Cihaz erişim noktası moduna döner.</span></div></form></section>"
        "<script>function pick(e){s.value=e.dataset.s;p.value='';p.focus()}</script>";
   send_page(b);
 }
@@ -210,19 +214,19 @@ void handle_save() {
   String ssid = server.arg("ssid");
   ssid.trim();
   if (ssid.isEmpty() || ssid.length() > 32 || server.arg("pass").length() > 64) {
-    send_page("<p>Geçersiz ağ adı veya şifre.</p><p><a href=/wifi>Geri</a></p>");
+    send_page("<section class=card><h3>Hata</h3><p class=bad>Geçersiz ağ adı veya şifre.</p><p><a href=/wifi>Geri</a></p></section>");
     return;
   }
   save_creds(ssid, server.arg("pass"));
-  send_page("<p>Kaydedildi. Cihaz yeniden başlıyor ve <b>" + html_escape(ssid) +
-            "</b> ağına bağlanmayı deneyecek. Aldığı IP adresi panelde görünür.</p>");
+  send_page("<section class=card><h3>Kaydedildi</h3><p>Cihaz yeniden başlıyor ve <b>" + html_escape(ssid) +
+            "</b> ağına bağlanmayı deneyecek. Aldığı IP adresi panelde görünür.</p></section>");
   reboot_soon();
 }
 
 void handle_forget() {
   save_creds("", "");
-  send_page("<p>Kayıtlı ağ silindi. Cihaz yeniden başlıyor ve <b>" + String(AP_SSID) +
-            "</b> erişim noktasını açacak.</p>");
+  send_page("<section class=card><h3>Silindi</h3><p>Kayıtlı ağ silindi. Cihaz yeniden başlıyor ve <b>" + String(AP_SSID) +
+            "</b> erişim noktasını açacak.</p></section>");
   reboot_soon();
 }
 
