@@ -98,7 +98,7 @@ def panel_svg(cells, blink=(), leds=(True, True, True, True), caption=""):
             out.append(f'<polygon points="{p}" fill="{col}"/>')
         col = lit_col if c & SEG_DP else OFF
         out.append(f'<circle cx="{ox + W + 2}" cy="{oy + H - 8}" r="5" fill="{col}"/>')
-    names = ["GPS", "PLL", "Wi-Fi", "Güç"]
+    names = ["GPS", "PLL", "Güç", "Wi-Fi"]
     for i, on in enumerate(leds):
         cx = pad + 20 + i * 110
         out.append(f'<circle cx="{cx}" cy="148" r="7" fill="{"#30e040" if on else "#173a1a"}"/>')
@@ -146,7 +146,7 @@ def main():
         if name == "no-usb":
             leds = (False, False, True, True)
         if name in ("ap-mode", "view-ap"):
-            leds = (True, True, False, True)  # LED3 blinks in AP mode (shown off)
+            leds = (True, True, True, False)  # LED5 blinks in AP mode (shown off)
         svg = panel_svg(render(text), blink, leds, caption)
         with open(os.path.join(OUT, f"panel-{name}.svg"), "w", encoding="utf-8") as f:
             f.write(svg)

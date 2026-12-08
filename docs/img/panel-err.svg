@@ -70,8 +70,8 @@
 <circle cx="154" cy="148" r="7" fill="#30e040"/>
 <text x="168" y="153" font-size="14" fill="#aaa">PLL</text>
 <circle cx="264" cy="148" r="7" fill="#30e040"/>
-<text x="278" y="153" font-size="14" fill="#aaa">Wi-Fi</text>
+<text x="278" y="153" font-size="14" fill="#aaa">Güç</text>
 <circle cx="374" cy="148" r="7" fill="#30e040"/>
-<text x="388" y="153" font-size="14" fill="#aaa">Güç</text>
+<text x="388" y="153" font-size="14" fill="#aaa">Wi-Fi</text>
 <text x="24" y="180" font-size="15" fill="#ddd">Hata: üretilemeyen frekans ya da öneri kabul edilmedi</text>
 </svg>

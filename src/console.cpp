@@ -128,8 +128,8 @@ void set_mode(Mode m) {
 // ---- LEDs ----
 // LED1 = GPS (SAT) lock, LED2 = PLL lock: steady when locked, fast blinking
 // when not (also while the GPSDO is missing).
-// LED3 = Wi-Fi: steady when joined to a network, slow blink (1 Hz) in access
-// point mode, off when there is no network. LED5 = power, always on.
+// LED3 = power, always on. LED5 = Wi-Fi: steady when joined to a network,
+// slow blink (1 Hz) in access point mode, off when there is no network.
 void status_leds(const DevState& d) {
   bool blink_on = (millis() / 100) % 2;  // 5 Hz
   bool have = d.connected && d.have_status;
@@ -137,8 +137,8 @@ void status_leds(const DevState& d) {
   led_set(1, have && d.st.pll_lock ? true : blink_on);
   bool slow_on = (millis() / 500) % 2;  // 1 Hz
   bool net = net_connected();
-  led_set(2, net && (net_mode() == NET_STA || slow_on));
-  led_set(3, true);
+  led_set(2, true);
+  led_set(3, net && (net_mode() == NET_STA || slow_on));
 }
 
 // ---- modes ----
