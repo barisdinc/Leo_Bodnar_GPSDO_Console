@@ -13,10 +13,24 @@ Kaldığımız yerden devam etmek için durum, çalışma şekli ve açık konul
   iki çıkış, akım sayfası
 - Wi-Fi istemci / erişim noktası, ağ tarama, web arayüzü, web'den firmware
 
-Son yüklenen firmware: `2026-12-08 10:05:55`: A/b sayfasında `02` / `05` gizli 10 Hz / 1 Hz hanelerini gösterir (ayar ekranı gibi); yeni koyu web arayüzü (ortak
-`/s.css`), A/b sayfasında harften sonraki nokta (çıkış açık; PLL kilitliyse
-sabit, değilse yanıp söner), web etiketleri "Port Led Blink", "Stop Blink",
-"Hesapla (Calculate)".
+Son yüklenen firmware: `2026-12-08 10:05:55`. Bu sürümde:
+
+- A/b sayfası: harften sonraki nokta = çıkış açık (PLL kilitliyse sabit,
+  değilse yanıp söner); `02` / `05` gizli 10 Hz / 1 Hz hanelerini gösterir
+  (ayar ekranı gibi). Normal ekran artık 100 Hz'e yuvarlamıyor, gerçek
+  haneleri gösteriyor.
+- Yeni koyu web arayüzü (ortak `/s.css`); etiketler "Port Led Blink",
+  "Stop Blink", "Hesapla (Calculate)".
+
+**Sıradaki iş (2026-12-08 bırakıldı):**
+
+- Nokta ve `02` / `05` kaydırması cihaza yüklendi ama ön panelde gözle
+  denenmedi: kontrol et.
+- README fotoğrafları (`docs/photos/`): `panel-back.jpeg` ve
+  `panel-arduino-test.jpeg` içinde Fince sigorta mektubu var (müşteri no.,
+  adres). Repo herkese açılacaksa o bölgeler bulanıklaştırılmalı.
+- `oled-prototype.jpeg` açıklaması ("7-segment'ten önce OLED denemesi")
+  tahmin; doğru mu, kullanıcıya sorulmadı.
 
 Donanım: 5 V panel ile 3.3 V Pico arasında seviye dönüştürücü var.
 LED5 de cihazın nerede olduğunu söyler: sabitse ev ağında, yanıp sönüyorsa `TA-GPS`.
