@@ -121,36 +121,39 @@ def edit_text(letter, hz, win=0):
 
 
 EXAMPLES = [
-    ("boot", "OH2UDS/T", (), "Açılış: OH2UDS/TA7W GPSDO kayarak geçer"),
-    ("view-a", "A 40.0000", (), "Normal: OUT1 = 40 MHz"),
-    ("view-b", "b140.0000", (), "Normal: OUT2 = 140 MHz (KEY 05 ile A <-> b)"),
-    ("view-ip", "IP 192.16", (), "IP sayfası (kayarak): IP 192.168.50.251"),
-    ("view-ap", "AP 192.16", (), "Erişim noktası modunda: AP 192.168.4.1"),
-    ("view-level", "I 16 mA", (), "Akım sayfası: çıkış seviyesi 16 mA"),
-    ("edit", edit_text("A", 40123456), (3,), "Ayar: 1 MHz hanesi yanıp söner (40.1234 MHz; 02 sağa, 05 sola)"),
-    ("edit-scroll", edit_text("A", 40123456, 2), (7,), "Ayar: sağ uca gelince sayı kayar (40.123456 MHz, 1 Hz hanesi)"),
-    ("edit-both", edit_text("b", 100000000), (3,), "Çift tık: harf A/b değişir, değer iki çıkışa yazılır"),
-    ("suggest", "b146.6666", (0, 1, 2, 3, 4, 5, 6, 7), "Öneri: diğer çıkışın en yakın frekansı 5 sn yanıp söner, 06 = kabul"),
-    ("done", "A.1.4.4.0.0.0.0.", (), "Yazıldı: bütün noktalar 3 kez yanıp söner"),
-    ("level-edit", "I 24 mA", (2, 3), "Akım ayarı: encoder 8/16/24/32 mA, 06 = yaz"),
-    ("err", "Err", (), "Hata: üretilemeyen frekans ya da öneri kabul edilmedi"),
-    ("ap-mode", "AP MODE", (), "Kayıtlı ağa bağlanamadı: TA-GPS erişim noktası açık"),
-    ("no-usb", "nO USb", (), "GPSDO takılı değil"),
+    ("boot", "OH2UDS/T", (), "Açılış: OH2UDS/TA7W GPSDO kayarak geçer", "Boot: OH2UDS/TA7W GPSDO scrolls past"),
+    ("view-a", "A 40.0000", (), "Normal: OUT1 = 40 MHz", "Normal: OUT1 = 40 MHz"),
+    ("view-b", "b140.0000", (), "Normal: OUT2 = 140 MHz (KEY 05 ile A <-> b)", "Normal: OUT2 = 140 MHz (key 05 toggles A <-> b)"),
+    ("view-ip", "IP 192.16", (), "IP sayfası (kayarak): IP 192.168.50.251", "IP page (scrolling): IP 192.168.50.251"),
+    ("view-ap", "AP 192.16", (), "Erişim noktası modunda: AP 192.168.4.1", "In access point mode: AP 192.168.4.1"),
+    ("view-level", "I 16 mA", (), "Akım sayfası: çıkış seviyesi 16 mA", "Current page: output drive 16 mA"),
+    ("edit", edit_text("A", 40123456), (3,), "Ayar: 1 MHz hanesi yanıp söner (40.1234 MHz; 02 sağa, 05 sola)", "Edit: the 1 MHz digit blinks (40.1234 MHz; 02 right, 05 left)"),
+    ("edit-scroll", edit_text("A", 40123456, 2), (7,), "Ayar: sağ uca gelince sayı kayar (40.123456 MHz, 1 Hz hanesi)", "Edit: past the right end the number shifts (40.123456 MHz, 1 Hz digit)"),
+    ("edit-both", edit_text("b", 100000000), (3,), "Çift tık: harf A/b değişir, değer iki çıkışa yazılır", "Double click: letter alternates A/b, value goes to both outputs"),
+    ("suggest", "b146.6666", (0, 1, 2, 3, 4, 5, 6, 7), "Öneri: diğer çıkışın en yakın frekansı 5 sn yanıp söner, 06 = kabul", "Offer: nearest frequency of the other output blinks 5 s, 06 = accept"),
+    ("done", "A.1.4.4.0.0.0.0.", (), "Yazıldı: bütün noktalar 3 kez yanıp söner", "Written: every decimal point blinks 3 times"),
+    ("level-edit", "I 24 mA", (2, 3), "Akım ayarı: encoder 8/16/24/32 mA, 06 = yaz", "Current edit: encoder 8/16/24/32 mA, 06 = write"),
+    ("err", "Err", (), "Hata: üretilemeyen frekans ya da öneri kabul edilmedi", "Error: frequency not possible, or offer not accepted"),
+    ("ap-mode", "AP MODE", (), "Kayıtlı ağa bağlanamadı: TA-GPS erişim noktası açık", "Saved network not reachable: TA-GPS access point is on"),
+    ("no-usb", "nO USb", (), "GPSDO takılı değil", "GPSDO not plugged in"),
 ]
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, text, blink, caption in EXAMPLES:
+    for name, text, blink, caption, caption_en in EXAMPLES:
         leds = (True, True, True, True)
         if name == "no-usb":
             leds = (False, False, True, True)
         if name in ("ap-mode", "view-ap"):
             leds = (True, True, True, False)  # LED5 blinks in AP mode (shown off)
-        svg = panel_svg(render(text), blink, leds, caption)
-        with open(os.path.join(OUT, f"panel-{name}.svg"), "w", encoding="utf-8") as f:
-            f.write(svg)
-        print("panel-%s.svg" % name)
+        # Turkish captions: panel-<name>.svg, English: panel-<name>.en.svg
+        for suffix, cap in (("", caption), (".en", caption_en)):
+            svg = panel_svg(render(text), blink, leds, cap)
+            fn = f"panel-{name}{suffix}.svg"
+            with open(os.path.join(OUT, fn), "w", encoding="utf-8") as f:
+                f.write(svg)
+            print(fn)
 
 
 if __name__ == "__main__":
