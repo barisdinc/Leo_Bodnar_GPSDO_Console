@@ -318,4 +318,9 @@ host. CPU at 120 MHz (PIO-USB needs a multiple of 12 MHz).
 - `tools/gpsdo_probe.py` – diagnostic tool that reads the GPSDO on Linux
 - `tools/zlg7289/` – first panel tests (Arduino Uno)
 
-Protocol source: [hamarituc/lbgpsdo](https://github.com/hamarituc/lbgpsdo).
+## References
+
+- GPSDO protocol: [hamarituc/lbgpsdo](https://github.com/hamarituc/lbgpsdo)
+- Display / key controller datasheet: [docs/ZLG7289B.pdf](docs/ZLG7289B.pdf)
+  (ZLG7289B, manufacturer's datasheet in Chinese; commands and SPI timing are
+  the same as the ZLG7289A used here)

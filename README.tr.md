@@ -310,4 +310,9 @@ host. CPU 120 MHz (PIO-USB 12 MHz'in katı ister).
 - `tools/gpsdo_probe.py` – Linux'ta GPSDO'yu okuyan teşhis aracı
 - `tools/zlg7289/` – panelin ilk testleri (Arduino Uno)
 
-Protokol kaynağı: [hamarituc/lbgpsdo](https://github.com/hamarituc/lbgpsdo).
+## Kaynaklar
+
+- GPSDO protokolü: [hamarituc/lbgpsdo](https://github.com/hamarituc/lbgpsdo)
+- Gösterge / tuş kontrolcüsü veri sayfası: [docs/ZLG7289B.pdf](docs/ZLG7289B.pdf)
+  (ZLG7289B, üreticinin Çince veri sayfası; komutlar ve SPI zamanlaması
+  burada kullanılan ZLG7289A ile aynı)
